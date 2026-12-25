@@ -1,0 +1,9 @@
+# Privacy notice
+
+Use this service to review your own application. Do not use it for screening or ranking candidates. Remove contact details and unrelated sensitive information before uploading. Preview sends the file to the server immediately. Analysis sends it again with the job description. PDF export sends your results, including excerpts. The app has no database or document archive. Multipart handling may temporarily spool uploads to disk until request cleanup. Reverse proxies, hosting logs, browser extensions and local downloads have their own retention settings.
+
+The score uses a professional term list and explicit experience statements. Common personal-information lines are filtered. The system does not ask for protected attributes. Filtering cannot guarantee that arbitrary text will be interpreted correctly.
+
+Provider calls are off by default. If enabled, the user must opt in per analysis. Only recognized supported and missing skill labels and checklist booleans go to the configured provider. No raw uploaded text, names, filenames, title or posting are included in that call. Skill combinations may still be sensitive. Check the provider's retention terms. Operators should identify the provider and link its policy in the consent text before enabling public access.
+
+Application logs include an ID, HTTP status and elapsed time. The limiter temporarily keeps up to 4,096 client addresses in process memory. Limiters are per process and clients behind a proxy can share a quota. Run with TLS, disabled access/body logs, trusted proxy settings and external traffic limits. Keep parsers patched. Run workers inside a restricted environment with limited CPU, memory, files and network access. The parser subprocess alone is not a security sandbox. Do not submit private resumes in bug reports.

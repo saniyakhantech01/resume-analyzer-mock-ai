@@ -1,0 +1,7 @@
+Data Analyst
+Required: Python, SQL, Tableau, Excel, Power BI
+2 years of experience
+Preferred: AWS, Git
+Responsibilities:
+Build accessible reporting dashboards.
+Maintain tests and support team communication.

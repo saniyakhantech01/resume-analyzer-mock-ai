@@ -1,0 +1,7 @@
+Frontend Engineer
+Required: React, TypeScript, CSS, Git, REST, Jest, Docker
+2 years of experience
+Preferred: AWS, Git
+Responsibilities:
+Build accessible reporting dashboards.
+Maintain tests and support team communication.
