@@ -178,3 +178,19 @@ def test_rate(monkeypatch):
             ).status_code
             == expected
         )
+
+
+def test_worker_startup_failure_is_not_a_document_error(monkeypatch):
+    import subprocess
+
+    from app.parsers import resume
+
+    def unavailable(*args, **kwargs):
+        assert "LLM_KEY" not in kwargs["env"]
+        return subprocess.CompletedProcess(args, 30)
+
+    monkeypatch.setenv("LLM_KEY", "test-only")
+    monkeypatch.setattr(resume.subprocess, "run", unavailable)
+    res = client.post("/api/v1/resume/parse", files=doc("Valid text"))
+    assert res.status_code == 503
+    assert "unavailable" in res.json()["error"]["message"]

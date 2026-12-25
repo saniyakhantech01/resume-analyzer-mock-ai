@@ -3,6 +3,8 @@ import resource
 import sys
 import zipfile
 
+# Paths come from the parent interpreter. File content is only read on stdin.
+sys.path.extend(sys.argv[2:])
 resource.setrlimit(resource.RLIMIT_CPU, (5, 6))
 if sys.platform == "linux":
     resource.setrlimit(resource.RLIMIT_AS, (768 << 20, 768 << 20))
@@ -45,7 +47,9 @@ try:
     for chunk in read(sys.stdin.buffer.read()):
         text += chunk + "\n"
         if len(text) > 60000:
-            sys.exit(2)
-    print(text.strip())
+            sys.exit(21)
+    sys.stdout.buffer.write(text.strip().encode("utf-8"))
+except (ImportError, MemoryError):
+    sys.exit(30)
 except Exception:  # noqa: BLE001 - withhold parser diagnostics from responses
-    sys.exit(1)
+    sys.exit(20)

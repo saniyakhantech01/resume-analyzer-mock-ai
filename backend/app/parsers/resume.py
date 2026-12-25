@@ -1,12 +1,31 @@
+import logging
+import os
 import re
 import subprocess
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 
 from app.schemas.models import Resume
 from app.services.extract import skills
+
+
+def parser_roots(ext: str) -> list[str]:
+    # An isolated interpreter cannot see packages added by a serverless launcher.
+    # Pass only parser installation directories, never the full environment.
+    packages = ("pymupdf",) if ext == ".pdf" else ("docx", "lxml", "typing_extensions")
+    roots = set()
+    for package in packages:
+        spec = find_spec(package)
+        if not spec or not spec.origin:
+            raise HTTPException(503, "Document parser unavailable. Please retry later.")
+        path = Path(spec.origin).absolute()
+        roots.add(
+            str(path.parent.parent if spec.submodule_search_locations else path.parent)
+        )
+    return sorted(roots)
 
 
 def parse(file: UploadFile):
@@ -20,16 +39,35 @@ def parse(file: UploadFile):
         raise HTTPException(415, "Choose a valid PDF or DOCX.")
     try:
         result = subprocess.run(
-            [sys.executable, "-I", str(Path(__file__).with_name("worker.py")), ext],
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                str(Path(__file__).resolve().with_name("worker.py")),
+                ext,
+                *parser_roots(ext),
+            ],
             input=data,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             timeout=9,
             check=False,
-            env={},
+            env={k: os.environ[k] for k in ("LD_LIBRARY_PATH",) if k in os.environ},
         )
     except subprocess.TimeoutExpired:
         raise HTTPException(422, "Document processing timed out.")
+    except OSError as exc:
+        logging.getLogger("uvicorn.error").error(
+            "parser_start_failed errno=%s", exc.errno
+        )
+        raise HTTPException(
+            503, "Document parser unavailable. Please retry later."
+        ) from exc
+    if result.returncode not in (0, 20, 21):
+        logging.getLogger("uvicorn.error").error(
+            "parser_worker_failed exit=%s", result.returncode
+        )
+        raise HTTPException(503, "Document parser unavailable. Please retry later.")
     if result.returncode:
         raise HTTPException(
             422,

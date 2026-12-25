@@ -15,3 +15,9 @@ From the repository root, run `npx vercel dev --local --listen 127.0.0.1:3000` f
 Standalone Vite and Docker use their respective local proxies. The Render blueprint remains an alternative backend deployment and requires a same-origin reverse proxy for this frontend.
 
 For production, budget for simultaneous parser memory use. Apply gateway limits and shared rate limiting across replicas. In Compose the API sees nginx as its peer unless configured to trust its forwarding headers. Never trust arbitrary forwarded addresses. Review dependency licenses, pin a tested environment, audit images and exercise parser limits before handling real user data.
+
+## Render Docker service
+
+For a manually created service using the repository root, leave Root Directory blank and use Dockerfile Path `./Dockerfile`, Docker Build Context `.` and Health Check Path `/api/v1/health`. The root Dockerfile copies only backend dependencies and application code. Compose uses this same build context.
+
+The Blueprint in render.yaml uses Root Directory `backend` instead. Its `./Dockerfile` and build context `.` are relative to that directory. Keep the two Dockerfiles aligned when changing dependencies or startup commands.
