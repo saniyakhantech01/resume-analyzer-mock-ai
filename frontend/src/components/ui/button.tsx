@@ -2,12 +2,12 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-shadow disabled:opacity-60",
   {
     variants: {
       variant: {
         default: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm",
-        outline: "border bg-[var(--paper)] hover:bg-[var(--soft)]",
+        outline: "border text-[var(--ink)] bg-[var(--paper)] hover:bg-[var(--soft)]",
         ghost: "hover:bg-[var(--soft)]",
       },
       size: {

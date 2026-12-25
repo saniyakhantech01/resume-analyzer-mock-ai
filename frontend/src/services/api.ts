@@ -1,15 +1,13 @@
 import type { Analysis } from "../types";
 export async function request(path: string, body?: FormData | string) {
-  const res = await fetch(
-    (import.meta.env.VITE_API_URL || "") + "/api/v1/" + path,
-    {
-      method: body ? "POST" : "GET",
-      body,
-      headers:
-        typeof body === "string" ? { "Content-Type": "application/json" } : {},
-      signal: AbortSignal.timeout(40000),
-    },
-  );
+  // Vercel, the local Vite proxy and Compose all expose the same public path.
+  const res = await fetch(`/api/v1/${path}`, {
+    method: body ? "POST" : "GET",
+    body,
+    headers:
+      typeof body === "string" ? { "Content-Type": "application/json" } : {},
+    signal: AbortSignal.timeout(40000),
+  });
   if (!res.ok)
     throw Error(
       (await res.json().catch(() => null))?.error?.message ||

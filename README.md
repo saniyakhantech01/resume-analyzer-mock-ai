@@ -50,7 +50,7 @@ npm ci
 npm run dev
 ```
 
-Open [the app](http://localhost:5173) or [Swagger UI](http://localhost:8000/docs). For Docker Compose 2.24+ run `docker compose up --build` from the root instead. See [API examples](docs/api.md) and [deployment](docs/development.md) for Render and Vercel.
+Open [the app](http://localhost:5173) or [Swagger UI](http://localhost:8000/docs). For Docker Compose 2.24+ run `docker compose up --build` from the root instead. See [API examples](docs/api.md) and [deployment](docs/development.md) for the single-project Vercel setup. Run `npx vercel dev --local` from the repository root to test both services together.
 
 ## Configuration
 
@@ -63,7 +63,6 @@ Defaults work without a file. To customize, copy .env.example to .env at the rep
 | WEIGHTS | Five positive numbers in the order listed above |
 | LLM_PROVIDER | mock or chat |
 | LLM_URL, LLM_MODEL, LLM_KEY | Full HTTPS chat completions endpoint, compatible model and backend-only bearer token |
-| VITE_API_URL | Optional public API origin set in the frontend build environment |
 
 Chat mode expects JSON object responses. The model ranks grounded options and chooses editing strategies. The server renders the final text from templates. No user prose enters the prompt. Provider calls require consent and have a 400-token output cap and one transport retry. Failure falls back to labeled examples. Never place credentials in Vite variables.
 
